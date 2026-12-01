@@ -1,0 +1,85 @@
+# Pico Park + monitoreo. Se levanta todo con:  docker compose up -d --build
+#
+# Puertos en la VM:
+#   3000  juego (pantalla del host, /pad, /ws, /metrics)
+#   3001  Uptime Kuma
+#   3002  Grafana
+#   9091  Prometheus
+
+name: pico-park
+
+services:
+  pico-park:
+    build: ./host
+    container_name: pico-park
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      # IP de la VM que se muestra en pantalla y en el QR (dentro de Docker no se puede adivinar)
+      HOST_IP: ${HOST_IP:-}
+      # Jugadores necesarios para completar un nivel (poné 1 para probar solo)
+      MIN_JUGADORES: ${MIN_JUGADORES:-4}
+      NIVEL_INICIAL: ${NIVEL_INICIAL:-1}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/healthz"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+  # Métricas del host (CPU, memoria, disco, red). Usa la red del host para ver las interfaces reales.
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: node-exporter
+    restart: unless-stopped
+    network_mode: host
+    pid: host
+    command:
+      - "--path.rootfs=/host"
+    volumes:
+      - /:/host:ro,rslave
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    restart: unless-stopped
+    ports:
+      - "9091:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # para llegar a node-exporter (red del host)
+    depends_on:
+      - pico-park
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3002:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    container_name: uptime-kuma
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    volumes:
+      - kuma-data:/app/data
+
+volumes:
+  prometheus-data:
+  grafana-data:
+  kuma-data:

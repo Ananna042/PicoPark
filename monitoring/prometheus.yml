@@ -1,0 +1,18 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Métricas de la VM (CPU, memoria, disco, red). node-exporter corre en la red del host.
+  - job_name: node
+    static_configs:
+      - targets: ["host.docker.internal:9100"]
+
+  # Métricas propias del juego (jugadores conectados, nivel, mensajes, duración del tick)
+  - job_name: pico-park
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["pico-park:3000"]

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pico Park · Host</title>
+  <style>
+    :root { --orange: #ff8c4a; --orange-dark: #e06a22; --ink: #4a4d63; --soft: #fff3e8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff; color: var(--ink); font-family: "Courier New", Courier, monospace; }
+    .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 14px; padding: 14px; max-width: 1700px; margin: 0 auto; align-items: start; }
+    @media (max-width: 1000px) { .wrap { grid-template-columns: 1fr; } }
+    .stage { position: relative; }
+    canvas { width: 100%; aspect-ratio: 16 / 9; display: block; border-radius: 12px; background: #fff; border: 3px solid var(--orange); }
+    .banner { position: absolute; left: 0; right: 0; top: 12px; text-align: center; pointer-events: none; }
+    .banner span { color: var(--orange-dark); font-weight: 700; font-size: 20px; letter-spacing: .06em; text-transform: uppercase; background: rgba(255, 255, 255, .85); padding: 4px 14px; border-radius: 20px; }
+    aside { background: var(--soft); border: 3px solid var(--orange); border-radius: 12px; padding: 14px; align-self: start; }
+    h1 { font-size: 26px; margin: 0 0 4px; color: var(--orange); letter-spacing: .08em; text-transform: uppercase; }
+    h2 { font-size: 13px; margin: 16px 0 6px; color: var(--orange-dark); text-transform: uppercase; letter-spacing: .08em; }
+    #levelName { font-weight: 700; margin-bottom: 8px; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-weight: 700; }
+    .dot { width: 16px; height: 16px; border-radius: 4px; display: inline-block; border: 2px solid #7f8091; }
+    .off { opacity: .4; }
+    code { background: #fff; border: 2px solid #ffd2b0; padding: 1px 6px; border-radius: 4px; word-break: break-all; }
+    #qr { background: #fff; border: 3px solid var(--orange); border-radius: 8px; padding: 4px; width: 200px; height: 200px; display: block; margin: 8px 0; }
+    small { color: #6b6e85; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="stage">
+      <canvas id="c" width="1280" height="720"></canvas>
+      <div class="banner"><span id="banner">Conectando…</span></div>
+    </div>
+    <aside>
+      <h1>Pico Park</h1>
+      <div id="levelName">—</div>
+      <h2>Jugadores <span id="count"></span></h2>
+      <ul id="players"></ul>
+      <h2>Unirse</h2>
+      <div>IP para la app: <code id="connect">…</code></div>
+      <img id="qr" alt="QR con la dirección del servidor" hidden>
+      <div style="margin-top:6px">Sin app: abrí <code id="pad">…</code> en el navegador del celu.</div>
+      <h2>Reglas</h2>
+      <small>Tomen la llave, abran la puerta y lleguen todos a la salida. Si quien lleva la llave cae al vacío, la llave reaparece.</small>
+    </aside>
+  </div>
+  <script src="/host.js"></script>
+</body>
+</html>
