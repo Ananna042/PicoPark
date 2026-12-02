@@ -265,10 +265,34 @@ const loop = setInterval(() => {
   metrics.tickMs = metrics.tickMs * 0.95 + ms * 0.05;
 }, 1000 / 60);
 
+// Datos para unirse, impresos solos al arrancar (en Docker: `docker compose logs pico-park`)
+async function printJoinInfo() {
+  const urls = getUrls();
+  const u = urls[0];
+  const line = '─'.repeat(64);
+  console.log(`\n${line}`);
+  console.log(`  PICO PARK listo · puerto ${PORT} · jugadores necesarios: ${MIN_PLAYERS}`);
+  console.log(line);
+  console.log(`  Pantalla del juego (abrir en la compu):   ${u.host}`);
+  console.log(`  Gamepad en el navegador del celu:         ${u.pad}`);
+  console.log(`  IP para la app del gamepad (Expo):        ${u.connect}`);
+  for (const extra of urls.slice(1)) console.log(`  (otra IP de esta máquina:                 ${extra.connect})`);
+  if (!process.env.HOST_IP && /^172\./.test(u.ip)) {
+    console.log('  AVISO: parece una IP interna de Docker. Poné HOST_IP en el archivo .env con la IP real de la VM.');
+  }
+  try {
+    const qr = await QRCode.toString(u.connect, { type: 'terminal', small: true });
+    console.log('\n  QR para la app (botón "Escanear código QR"):\n');
+    console.log(qr.split('\n').map((l) => '  ' + l).join('\n'));
+  } catch {
+    /* sin QR en la terminal: la IP de arriba alcanza */
+  }
+  console.log(`  En la pantalla del juego, la tecla I muestra estos datos y el QR.`);
+  console.log(`${line}\n`);
+}
+
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Pico Park escuchando en el puerto ${PORT}`);
-  for (const u of getUrls()) console.log(`  Pantalla: ${u.host}   Gamepad web: ${u.pad}   IP para la app: ${u.connect}`);
-  console.log(`  Jugadores necesarios para ganar: ${MIN_PLAYERS}`);
+  printJoinInfo();
 });
 
 function shutdown() {

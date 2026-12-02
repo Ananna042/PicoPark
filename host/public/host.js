@@ -46,30 +46,30 @@
   const SPRITE_W = 12 * PX;
   const SPRITE_H = SPRITE.length * PX; // 45 = alto de la caja de colisión
 
+  // Cartel chico arriba: solo cuando hace falta (mientras se juega no se muestra nada)
   const STATUS_TEXT = {
-    esperando: (s) => `Esperando jugadores (${s.connected}/${s.min})`,
-    jugando: () => 'Llave → puerta → ¡todos a la salida!',
+    esperando: (s) => `Esperando jugadores (${s.connected}/${s.min}) · tecla I: cómo unirse`,
+    jugando: () => '',
     completado: () => '¡Nivel completado!',
     ganaron: () => '¡Ganaron el juego! Reiniciando…',
   };
 
-  function setBanner(text) { $('banner').textContent = text; }
+  function setBanner(text) {
+    const el = $('banner');
+    el.textContent = text;
+    el.hidden = !text;
+  }
 
   function refreshHud() {
-    if (level) $('levelName').textContent = level.name;
-    if (!state) return;
-    $('count').textContent = `(${state.connected}/${state.min})`;
-    const ul = $('players');
-    ul.innerHTML = '';
-    for (const p of state.players) {
-      const li = document.createElement('li');
-      if (!p.connected) li.className = 'off';
-      li.innerHTML = `<span class="dot" style="background:${p.color}"></span>${p.name}${p.connected ? '' : ' (reconectando…)'}`;
-      ul.appendChild(li);
-    }
+    if (!state || !connected) return;
     const fn = STATUS_TEXT[state.status];
-    if (connected) setBanner(fn ? fn(state) : state.status);
+    setBanner(fn ? fn(state) : '');
   }
+
+  // Tecla I: muestra u oculta los datos para unirse (IP, QR, link del gamepad)
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'i' || e.key === 'I') $('info').hidden = !$('info').hidden;
+  });
 
   function connect() {
     ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);

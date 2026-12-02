@@ -54,7 +54,7 @@ Direcciones (reemplazá por la IP de la VM):
 
 ## Cómo jugar
 
-1. Abrí la pantalla del juego en un navegador: muestra la IP, un QR y los jugadores conectados.
+1. Al arrancar el servidor, la **terminal muestra sola** las direcciones y un QR (no hace falta ningún comando extra). En Docker se ven con `docker compose logs pico-park`. Abrí la pantalla del juego en un navegador: ocupa toda la ventana y no tiene paneles. Con la tecla **I** aparece (y desaparece) un cuadro con la IP, el QR y el link del gamepad.
 2. Cada jugador abre la app **Expo Go** con el gamepad (`gamepad/README.md`), escribe la IP o escanea el QR. Sin app, sirve `/pad` desde el navegador del celu.
 3. Cada celu recibe un color y un personaje distinto automáticamente (máximo 4).
 4. **Nivel 1:** cruzar el pozo, agarrar la llave de la plataforma, llevarla a la puerta y llegar los 4 a la zona de salida.
